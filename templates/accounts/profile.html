@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Profile - EstateSphere{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4 text-center">
+                    
+                    <div class="mb-4">
+                        {% if profile_user.avatar %}
+                            <img src="{{ profile_user.avatar.url }}" alt="Avatar" class="rounded-circle shadow" style="width: 150px; height: 150px; object-fit: cover; border: 4px solid #fff;">
+                        {% else %}
+                            <div class="rounded-circle bg-secondary text-white d-inline-flex align-items-center justify-content-center shadow" style="width: 150px; height: 150px; font-size: 4rem; border: 4px solid #fff;">
+                                <i class="bi bi-person"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <h3 class="fw-bold mb-1">{{ profile_user.get_full_name|default:profile_user.username }}</h3>
+                    <p class="text-muted mb-3"><i class="bi bi-tag-fill me-1"></i> {{ profile_user.get_role_display }}</p>
+
+                    {% if profile_user.is_verified_user %}
+                        <span class="badge bg-success mb-4 rounded-pill px-3 py-2"><i class="bi bi-patch-check-fill me-1"></i> Verified User</span>
+                    {% endif %}
+
+                    <div class="text-start mt-4">
+                        <div class="mb-3">
+                            <h6 class="text-muted fw-bold mb-1">Email</h6>
+                            <p class="fs-5">{{ profile_user.email }}</p>
+                        </div>
+                        <div class="mb-3">
+                            <h6 class="text-muted fw-bold mb-1">Phone</h6>
+                            <p class="fs-5">{{ profile_user.phone|default:"Not provided" }}</p>
+                        </div>
+                        <div class="mb-4">
+                            <h6 class="text-muted fw-bold mb-1">Bio</h6>
+                            <p>{{ profile_user.bio|default:"No bio available." }}</p>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-sm-flex justify-content-sm-center mt-4">
+                        <a href="{% url 'edit_profile' %}" class="btn btn-primary px-4 rounded-pill fw-bold"><i class="bi bi-pencil-square me-2"></i> Edit Profile</a>
+                        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary px-4 rounded-pill fw-bold"><i class="bi bi-arrow-left me-2"></i> Back to Dashboard</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

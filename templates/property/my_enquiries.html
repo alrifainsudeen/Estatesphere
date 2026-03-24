@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Enquiries - EstateSphere{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex align-items-center mb-4 pb-3 border-bottom">
+        <a href="{% url 'dashboard' %}" class="btn btn-sm btn-outline-secondary rounded-circle me-3"><i class="bi bi-arrow-left"></i></a>
+        <h2 class="fw-bold mb-0">My Enquiries</h2>
+    </div>
+
+    {% if enquiries %}
+        <div class="row g-4">
+            {% for enq in enquiries %}
+            <div class="col-md-6 col-lg-4">
+                 <div class="card h-100 border-0 shadow-sm position-relative overflow-hidden">
+                     {% if enq.status == 'closed' %}
+                        <div class="position-absolute border-start border-5 border-success top-0 bottom-0 start-0"></div>
+                     {% elif enq.status == 'contacted' %}
+                        <div class="position-absolute border-start border-5 border-info top-0 bottom-0 start-0"></div>
+                     {% else %}
+                        <div class="position-absolute border-start border-5 border-primary top-0 bottom-0 start-0"></div>
+                     {% endif %}
+                     
+                     <div class="card-body p-4 ms-2">
+                         <div class="d-flex justify-content-between align-items-start mb-3">
+                             <h6 class="fw-bold mb-0 d-flex align-items-center">
+                                 <i class="bi bi-building text-primary me-2"></i>
+                                 <a href="{% url 'property_detail' enq.property.pk %}" class="text-dark text-decoration-none text-truncate" style="max-width: 180px;" title="{{ enq.property.title }}">{{ enq.property.title }}</a>
+                             </h6>
+                             <span class="badge bg-{% if enq.status == 'closed' %}success{% elif enq.status == 'contacted' %}info text-dark{% else %}primary{% endif %} rounded-pill">
+                                 {{ enq.get_status_display }}
+                             </span>
+                         </div>
+                         
+                         <p class="text-muted small mb-3 border-bottom pb-3">
+                             <i class="bi bi-clock me-1"></i> Sent on {{ enq.created_at|date:"M d, Y" }}
+                         </p>
+
+                         <div class="mb-3">
+                             <div class="fw-semibold text-dark small mb-1">Your Message:</div>
+                             <p class="text-muted small bg-light p-3 rounded" style="white-space: pre-wrap;">{{ enq.message }}</p>
+                         </div>
+                     </div>
+                     {% if hasattr|enq:'visit' %}
+                     <div class="card-footer bg-white border-0 py-3 ms-2 text-center border-top">
+                          <span class="badge bg-warning text-dark px-3 py-2 rounded-pill shadow-sm"><i class="bi bi-calendar-check me-1"></i> Visit Scheduled: {{ enq.visit.visit_date|date:"d M" }} at {{ enq.visit.visit_time|time:"H:i" }}</span>
+                     </div>
+                     {% endif %}
+                 </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+         <div class="text-center py-5 bg-white rounded shadow-sm border-0 mt-4">
+             <i class="bi bi-envelope-paper display-1 text-muted opacity-25 mb-3"></i>
+             <h4 class="fw-bold text-muted">No enquiries found.</h4>
+             <p class="text-muted">You haven't enquired about any properties yet.</p>
+             <a href="{% url 'listings' %}" class="btn btn-primary rounded-pill fw-bold mt-2 px-4 text-uppercase">Browse Properties</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

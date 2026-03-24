@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Leads - EstateSphere{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex align-items-center mb-4 pb-3 border-bottom">
+        <a href="{% url 'dashboard' %}" class="btn btn-sm btn-outline-secondary rounded-circle me-3"><i class="bi bi-arrow-left"></i></a>
+        <h2 class="fw-bold mb-0">Manage Leads</h2>
+    </div>
+
+    {% if leads %}
+        <div class="row g-4">
+            {% for lead in leads %}
+            <div class="col-md-6 col-lg-4">
+                 <div class="card h-100 border-0 shadow-sm position-relative overflow-hidden">
+                     {% if lead.status == 'new' %}
+                        <div class="position-absolute border-start border-5 border-primary top-0 bottom-0 start-0"></div>
+                     {% elif lead.status == 'contacted' %}
+                        <div class="position-absolute border-start border-5 border-info top-0 bottom-0 start-0"></div>
+                     {% else %}
+                        <div class="position-absolute border-start border-5 border-success top-0 bottom-0 start-0"></div>
+                     {% endif %}
+                     
+                     <div class="card-body p-4 ms-2">
+                         <div class="d-flex justify-content-between align-items-start mb-3">
+                             <div>
+                                 <h6 class="fw-bold mb-1">{{ lead.name }}</h6>
+                                 <p class="text-muted small mb-0"><i class="bi bi-envelope me-1"></i> <a href="mailto:{{ lead.email }}" class="text-decoration-none text-muted">{{ lead.email }}</a></p>
+                                 <p class="text-muted small mb-0"><i class="bi bi-telephone me-1"></i> <a href="tel:{{ lead.phone }}" class="text-decoration-none text-muted">{{ lead.phone }}</a></p>
+                             </div>
+                              <span class="badge bg-{% if lead.status == 'new' %}primary{% elif lead.status == 'contacted' %}info text-dark{% else %}success{% endif %} rounded-pill">
+                                 {{ lead.get_status_display }}
+                             </span>
+                         </div>
+                         
+                         <div class="mb-3 border-top pt-3">
+                             <div class="fw-semibold text-dark small mb-1">Property:</div>
+                             <a href="{% url 'property_detail' lead.property.pk %}" class="text-primary text-decoration-none fw-bold small text-truncate d-block" style="max-width: 100%;">
+                                 <i class="bi bi-link-45deg me-1"></i>{{ lead.property.title }}
+                             </a>
+                         </div>
+
+                         <div class="mb-3">
+                             <div class="fw-semibold text-dark small mb-1">Message:</div>
+                             <p class="text-muted small bg-light p-3 rounded" style="white-space: pre-wrap;">{{ lead.message }}</p>
+                             <div class="text-end mt-1">
+                                 <small class="text-muted fst-italic">{{ lead.created_at|timesince }} ago</small>
+                             </div>
+                         </div>
+                     </div>
+
+                     <div class="card-footer bg-light border-0 px-4 py-3 ms-2 text-center rounded-bottom">
+                         <form method="POST" action="{% url 'update_lead_status' lead.pk %}">
+                             {% csrf_token %}
+                             <div class="d-flex align-items-center justify-content-between gap-2">
+                                <select name="status" class="form-select form-select-sm border-0 shadow-sm fw-bold bg-white text-muted" onchange="this.form.submit()">
+                                    <option value="new" {% if lead.status == 'new' %}selected{% endif %}>🟢 New Lead</option>
+                                    <option value="contacted" {% if lead.status == 'contacted' %}selected{% endif %}>🔵 Contacted</option>
+                                    <option value="closed" {% if lead.status == 'closed' %}selected{% endif %}>⚪ Closed</option>
+                                </select>
+                                <noscript><button type="submit" class="btn btn-sm btn-primary">Update</button></noscript>
+                                <a href="{% url 'schedule_visit' lead.pk %}" class="btn btn-sm btn-outline-primary fw-bold text-nowrap rounded-pill"><i class="bi bi-calendar-plus me-1"></i> Visit</a>
+                             </div>
+                         </form>
+                     </div>
+                 </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+         <div class="text-center py-5 bg-white rounded shadow-sm border-0 mt-4">
+             <i class="bi bi-inboxes display-1 text-muted opacity-25 mb-3"></i>
+             <h4 class="fw-bold text-muted">No leads yet.</h4>
+             <p class="text-muted">You will see enquiries here when people contact you about your properties.</p>
+             <a href="{% url 'my_properties' %}" class="btn btn-outline-primary rounded-pill fw-bold mt-2">View Your Properties</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

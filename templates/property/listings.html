@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Property Listings - EstateSphere{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 bg-light">
+    <div class="row g-4">
+        <!-- Sidebar Filters -->
+        <div class="col-lg-3">
+            <div class="card border-0 shadow-sm sticky-top" style="top: 80px; z-index: 10;">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4 d-flex align-items-center"><i class="bi bi-funnel-fill text-primary me-2"></i> Filters</h5>
+                    
+                    <form method="GET" action="{% url 'listings' %}">
+                        <div class="mb-3">
+                            <label class="form-label text-muted fw-semibold small">Search</label>
+                            <input type="text" name="q" class="form-control" placeholder="Title, Address..." value="{{ filters.q }}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label text-muted fw-semibold small">City</label>
+                            <select name="city" class="form-select">
+                                <option value="">All Cities</option>
+                                {% for c in cities %}
+                                    <option value="{{ c }}" {% if filters.city == c %}selected{% endif %}>{{ c|title }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label text-muted fw-semibold small">Property Type</label>
+                            <select name="property_type" class="form-select">
+                                <option value="">Any</option>
+                                <option value="residential" {% if filters.property_type == 'residential' %}selected{% endif %}>Residential</option>
+                                <option value="commercial" {% if filters.property_type == 'commercial' %}selected{% endif %}>Commercial</option>
+                                <option value="land" {% if filters.property_type == 'land' %}selected{% endif %}>Plot / Land</option>
+                            </select>
+                        </div>
+
+                         <div class="mb-3">
+                            <label class="form-label text-muted fw-semibold small">Listing Type</label>
+                            <select name="listing_type" class="form-select">
+                                <option value="">Any</option>
+                                <option value="sale" {% if filters.listing_type == 'sale' %}selected{% endif %}>For Sale</option>
+                                <option value="rent" {% if filters.listing_type == 'rent' %}selected{% endif %}>For Rent</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3 row g-2">
+                           <div class="col-6">
+                               <label class="form-label text-muted fw-semibold small">Min Price</label>
+                               <input type="number" name="min_price" class="form-control" value="{{ filters.min_price }}">
+                           </div>
+                           <div class="col-6">
+                               <label class="form-label text-muted fw-semibold small">Max Price</label>
+                               <input type="number" name="max_price" class="form-control" value="{{ filters.max_price }}">
+                           </div>
+                        </div>
+
+                         <div class="mb-3 row g-2">
+                           <div class="col-6">
+                               <label class="form-label text-muted fw-semibold small">Min Area (sqft)</label>
+                               <input type="number" name="min_area" class="form-control" value="{{ filters.min_area }}">
+                           </div>
+                           <div class="col-6">
+                               <label class="form-label text-muted fw-semibold small">Max Area</label>
+                               <input type="number" name="max_area" class="form-control" value="{{ filters.max_area }}">
+                           </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label text-muted fw-semibold small">Bedrooms</label>
+                            <input type="number" name="bedrooms" class="form-control" value="{{ filters.bedrooms }}" min="1">
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary fw-bold text-uppercase py-2 rounded-pill shadow-sm">Apply Filters</button>
+                            <a href="{% url 'listings' %}" class="btn btn-light fw-bold text-muted rounded-pill">Clear</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content (Property Grid) -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold mb-0">Property {% if filters.listing_type == 'rent' %}For Rent{% elif filters.listing_type == 'sale' %}For Sale{% else %}Listings{% endif %}</h3>
+                <span class="text-muted fw-semibold">{{ count }} result{{ count|pluralize }} found</span>
+            </div>
+
+            <div class="row g-4">
+                {% for prop in properties %}
+                    <div class="col-md-6 col-xl-4">
+                        {% include 'property/partials/property_card.html' with prop=prop %}
+                    </div>
+                {% empty %}
+                    <div class="col-12">
+                        <div class="text-center py-5 bg-white rounded shadow-sm border-0">
+                            <i class="bi bi-search display-1 text-muted opacity-25 mb-3"></i>
+                            <h4 class="fw-bold text-muted">No properties found.</h4>
+                            <p class="text-muted">Try adjusting your filters to find what you're looking for.</p>
+                            <a href="{% url 'listings' %}" class="btn btn-primary rounded-pill mt-3 px-4">Clear All Filters</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

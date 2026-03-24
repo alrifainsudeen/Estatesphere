@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Add Property - EstateSphere{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4 p-md-5">
+                    <div class="mb-4 pb-3 border-bottom">
+                        <h3 class="fw-bold mb-0">List a New Property</h3>
+                    </div>
+
+                    <form method="POST" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger p-3 rounded">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        <h5 class="fw-bold mb-3 text-primary">Basic Information</h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-12">
+                                <label class="form-label text-muted fw-semibold">{{ form.title.label }} <span class="text-danger">*</span></label>
+                                {{ form.title }}
+                                {% if form.title.errors %}<div class="text-danger small mt-1">{{ form.title.errors|join:", " }}</div>{% endif %}
+                            </div>
+                             <div class="col-md-6">
+                                <label class="form-label text-muted fw-semibold">{{ form.property_type.label }} <span class="text-danger">*</span></label>
+                                {{ form.property_type }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-muted fw-semibold">{{ form.listing_type.label }} <span class="text-danger">*</span></label>
+                                {{ form.listing_type }}
+                            </div>
+                             <div class="col-md-6">
+                                <label class="form-label text-muted fw-semibold">{{ form.price.label }} (₹) <span class="text-danger">*</span></label>
+                                {{ form.price }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-muted fw-semibold">{{ form.area_sqft.label }} <span class="text-danger">*</span></label>
+                                {{ form.area_sqft }}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label text-muted fw-semibold">{{ form.description.label }} <span class="text-danger">*</span></label>
+                                {{ form.description }}
+                            </div>
+                        </div>
+
+                        <h5 class="fw-bold mb-3 mt-4 pt-4 border-top text-primary">Location Details</h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-12">
+                                <label class="form-label text-muted fw-semibold">{{ form.address.label }} <span class="text-danger">*</span></label>
+                                {{ form.address }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted fw-semibold">{{ form.city.label }} <span class="text-danger">*</span></label>
+                                {{ form.city }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted fw-semibold">{{ form.state.label }} <span class="text-danger">*</span></label>
+                                {{ form.state }}
+                            </div>
+                             <div class="col-md-4">
+                                <label class="form-label text-muted fw-semibold">{{ form.pincode.label }}</label>
+                                {{ form.pincode }}
+                            </div>
+                        </div>
+
+                         <h5 class="fw-bold mb-3 mt-4 pt-4 border-top text-primary">Property Specification (Optional)</h5>
+                         <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label class="form-label text-muted fw-semibold">{{ form.bedrooms.label }}</label>
+                                {{ form.bedrooms }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted fw-semibold">{{ form.bathrooms.label }}</label>
+                                {{ form.bathrooms }}
+                            </div>
+                             <div class="col-md-4">
+                                <label class="form-label text-muted fw-semibold">{{ form.floors.label }}</label>
+                                {{ form.floors }}
+                            </div>
+                             <div class="col-md-6 mt-4">
+                                <div class="form-check form-switch fs-5">
+                                  {{ form.parking }}
+                                  <label class="form-check-label text-muted fw-semibold ms-2" for="{{ form.parking.id_for_label }}">Parking Available</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mt-4">
+                                <div class="form-check form-switch fs-5">
+                                  {{ form.furnished }}
+                                  <label class="form-check-label text-muted fw-semibold ms-2" for="{{ form.furnished.id_for_label }}">Furnished Property</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h5 class="fw-bold mb-3 mt-4 pt-4 border-top text-primary">Images & Verification</h5>
+                        <div class="row g-3 mb-5">
+                            <div class="col-12">
+                                <label class="form-label text-muted fw-semibold">Property Images (Multiple allowed) <span class="text-danger">*</span></label>
+                                <input type="file" name="images" class="form-control file-input" accept="image/*" multiple required>
+                                <div class="form-text">Upload at least one image showing the property clearly.</div>
+                            </div>
+                             <div class="col-12 mt-4">
+                                <label class="form-label text-muted fw-semibold">{{ form.verification_doc.label }} (Optional)</label>
+                                {{ form.verification_doc }}
+                                <div class="form-text">Upload ownership proof for faster verification.</div>
+                            </div>
+                        </div>
+
+                        <hr class="mb-4">
+                        
+                        <div class="d-flex justify-content-end gap-3">
+                            <a href="{% url 'my_properties' %}" class="btn btn-light px-4 py-2 rounded-pill fw-bold">Cancel</a>
+                            <button type="submit" class="btn btn-primary px-5 py-2 rounded-pill fw-bold shadow-sm text-uppercase">Submit Property</button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

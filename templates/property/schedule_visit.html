@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Schedule Visit - EstateSphere{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4 p-md-5">
+                    <div class="d-flex align-items-center mb-4 pb-3 border-bottom">
+                        <a href="{% url 'manage_leads' %}" class="btn btn-sm btn-outline-secondary rounded-circle me-3"><i class="bi bi-arrow-left"></i></a>
+                        <h3 class="fw-bold mb-0">Schedule Visit</h3>
+                    </div>
+
+                    <div class="alert alert-info border-0 rounded-3 mb-4">
+                        <div class="fw-bold mb-1"><i class="bi bi-person-fill"></i> Client: {{ enquiry.name }}</div>
+                        <div class="fw-bold mb-1"><i class="bi bi-building"></i> Property: <a href="{% url 'property_detail' enquiry.property.pk %}" class="text-decoration-none fw-normal" target="_blank">{{ enquiry.property.title }}</a></div>
+                         <div class="small mt-2"><i class="bi bi-envelope"></i> {{ enquiry.email }} | <i class="bi bi-telephone"></i> {{ enquiry.phone }}</div>
+                    </div>
+
+                    <form method="POST" novalidate>
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger p-3 rounded">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label text-muted fw-semibold">{{ form.visit_date.label }} <span class="text-danger">*</span></label>
+                                {{ form.visit_date }}
+                                {% if form.visit_date.errors %}<div class="text-danger small mt-1">{{ form.visit_date.errors|join:", " }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-muted fw-semibold">{{ form.visit_time.label }} <span class="text-danger">*</span></label>
+                                {{ form.visit_time }}
+                                {% if form.visit_time.errors %}<div class="text-danger small mt-1">{{ form.visit_time.errors|join:", " }}</div>{% endif %}
+                            </div>
+                            <div class="col-12 mt-3">
+                                <label class="form-label text-muted fw-semibold">{{ form.notes.label }}</label>
+                                {{ form.notes }}
+                                <div class="form-text mt-1">Any instructions or details for the visit.</div>
+                                {% if form.notes.errors %}<div class="text-danger small mt-1">{{ form.notes.errors|join:", " }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-3 mt-4 pt-4 border-top">
+                            <a href="{% url 'manage_leads' %}" class="btn btn-light px-4 py-2 rounded-pill fw-bold">Cancel</a>
+                            <button type="submit" class="btn btn-primary px-5 py-2 rounded-pill fw-bold shadow-sm text-uppercase">Schedule Visit</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

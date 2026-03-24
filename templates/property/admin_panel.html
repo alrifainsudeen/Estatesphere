@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Panel - EstateSphere{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">Admin Control Panel</h2>
+         <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary rounded-pill fw-bold"><i class="bi bi-arrow-left me-1"></i> Dashboard</a>
+    </div>
+
+    <!-- Overview Stats -->
+    <div class="row g-3 mb-5">
+        <div class="col-md-2 col-6">
+            <div class="card border-0 shadow-sm text-center py-3 bg-light h-100">
+                <h6 class="text-muted text-uppercase small fw-bold mb-1">Total Users</h6>
+                <h3 class="fw-bold mb-0">{{ total_users }}</h3>
+            </div>
+        </div>
+        <div class="col-md-2 col-6">
+             <div class="card border-0 shadow-sm text-center py-3 bg-light h-100">
+                <h6 class="text-muted text-uppercase small fw-bold mb-1">Pending</h6>
+                <h3 class="fw-bold mb-0 text-warning">{{ pending|length }}</h3>
+            </div>
+        </div>
+        <div class="col-md-2 col-6">
+             <div class="card border-0 shadow-sm text-center py-3 bg-light h-100">
+                <h6 class="text-muted text-uppercase small fw-bold mb-1">Approved</h6>
+                <h3 class="fw-bold mb-0 text-success">{{ approved_count }}</h3>
+            </div>
+        </div>
+        <div class="col-md-2 col-6">
+             <div class="card border-0 shadow-sm text-center py-3 bg-light h-100">
+                <h6 class="text-muted text-uppercase small fw-bold mb-1">Rejected</h6>
+                <h3 class="fw-bold mb-0 text-danger">{{ rejected_count }}</h3>
+            </div>
+        </div>
+        <div class="col-md-2 col-6">
+             <div class="card border-0 shadow-sm text-center py-3 bg-light h-100">
+                <h6 class="text-muted text-uppercase small fw-bold mb-1">Enquiries</h6>
+                <h3 class="fw-bold mb-0 text-info">{{ total_enquiries }}</h3>
+            </div>
+        </div>
+         <div class="col-md-2 col-6">
+             <div class="card border-0 shadow-sm text-center py-3 bg-light h-100">
+                <h6 class="text-muted text-uppercase small fw-bold mb-1">Total Views</h6>
+                <h3 class="fw-bold mb-0 text-primary">{{ total_views }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Approvals -->
+    <h4 class="fw-bold mb-3 d-flex align-items-center"><i class="bi bi-hourglass-split text-warning me-2"></i> Pending Approvals</h4>
+    <div class="card border-0 shadow-sm mb-5">
+        {% if pending %}
+            <div class="list-group list-group-flush">
+                {% for prop in pending %}
+                    <div class="list-group-item p-4">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <div class="d-flex align-items-center mb-2">
+                                     <h5 class="fw-bold mb-0 me-3"><a href="{% url 'property_detail' prop.pk %}" class="text-dark text-decoration-none" target="_blank">{{ prop.title }} <i class="bi bi-box-arrow-up-right ms-1 fs-6 text-muted"></i></a></h5>
+                                     <span class="badge bg-secondary rounded-pill me-2">{{ prop.get_property_type_display }}</span>
+                                     <span class="badge bg-info text-dark rounded-pill">For {{ prop.get_listing_type_display }}</span>
+                                </div>
+                                <p class="text-muted small mb-2"><i class="bi bi-person me-1"></i> Owner: {{ prop.owner.username }} | <i class="bi bi-geo-alt me-1"></i> {{ prop.city }}, {{ prop.state }} | <i class="bi bi-currency-rupee me-1"></i> {{ prop.price }}</p>
+                                
+                                {% if prop.verification_doc %}
+                                    <div class="mt-2">
+                                        <a href="{{ prop.verification_doc.url }}" class="btn btn-sm btn-outline-info rounded-pill fw-bold" target="_blank"><i class="bi bi-check-circle me-1"></i> View Verification Doc</a>
+                                    </div>
+                                {% else %}
+                                    <div class="mt-2 small text-danger"><i class="bi bi-exclamation-triangle"></i> No verification document uploaded.</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-4 mt-3 mt-md-0 border-start ps-md-4">
+                                <!-- Approve -->
+                                <form method="POST" action="{% url 'approve_property' prop.pk %}" class="mb-2">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-success w-100 rounded-pill fw-bold shadow-sm"><i class="bi bi-check-lg me-1"></i> Approve Listing</button>
+                                </form>
+                                 
+                                 <!-- Reject -->
+                                <form method="POST" action="{% url 'reject_property' prop.pk %}">
+                                    {% csrf_token %}
+                                    <div class="input-group input-group-sm">
+                                      <input type="text" name="admin_note" class="form-control" placeholder="Reason for rejection..." required>
+                                      <button type="submit" class="btn btn-danger fw-bold"><i class="bi bi-x-lg me-1"></i> Reject</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+             <div class="text-center py-5">
+                 <i class="bi bi-check-circle display-1 text-success opacity-25 mb-3"></i>
+                 <h5 class="fw-bold text-muted">All Caught Up!</h5>
+                 <p class="text-muted mb-0">There are no properties pending approval at this time.</p>
+             </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}
